@@ -5,7 +5,7 @@ import { PlanTemplateStatus, PrismaClient, Role, UserStatus } from '@prisma/clie
 import * as argon2 from 'argon2';
 
 /**
- * Bootstraps the first ADMIN account from environment variables. Idempotent —
+ * Bootstraps the first PLATFORM_ADMIN account from environment variables. Idempotent —
  * re-running updates the name and password hash but never creates a duplicate.
  *
  *   ADMIN_EMAIL, ADMIN_PASSWORD  (required)
@@ -59,14 +59,14 @@ async function main(): Promise<void> {
       email,
       passwordHash,
       name,
-      role: Role.ADMIN,
+      role: Role.PLATFORM_ADMIN,
       status: UserStatus.ACTIVE,
       emailVerifiedAt: new Date(),
     },
     update: {
       passwordHash,
       name,
-      role: Role.ADMIN,
+      role: Role.PLATFORM_ADMIN,
       status: UserStatus.ACTIVE,
     },
   });
