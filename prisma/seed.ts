@@ -128,9 +128,9 @@ async function seedPlanTemplates(adminId: string): Promise<void> {
 
 /**
  * Seeds the Help Now strategy library (NeuroNestle M2.1) from
- * `prisma/seed-data/strategies.json` — placeholder content, matched by title so a
- * re-run never duplicates a row. Real copy is Vanshika's to supply/approve (M2.2,
- * NEURONESTLE_PLAN.md §7 note 5).
+ * `prisma/seed-data/strategies.json`, matched by title. Re-running updates an existing
+ * row's summary/body/situationTag to match the file, so a copy fix here reaches rows
+ * seeded by an earlier run.
  */
 async function seedStrategies(): Promise<void> {
   const file = join(__dirname, 'seed-data', 'strategies.json');
@@ -146,7 +146,15 @@ async function seedStrategies(): Promise<void> {
       select: { id: true },
     });
     if (existing) {
-      console.log(`Strategy already present, skipped: ${strategy.title}`);
+      await prisma.strategy.update({
+        where: { id: existing.id },
+        data: {
+          summary: strategy.summary,
+          body: strategy.body,
+          situationTag: strategy.situationTag,
+        },
+      });
+      console.log(`Strategy updated: ${strategy.title}`);
       continue;
     }
     await prisma.strategy.create({
