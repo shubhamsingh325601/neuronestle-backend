@@ -5,8 +5,10 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { configureApp } from '@common/bootstrap/configure-app';
+import { ensurePlatformAdmin } from '@common/bootstrap/ensure-platform-admin';
 import type { AppConfig } from '@common/config/configuration';
 import { buildCorsOptions } from '@common/config/cors';
+import { PrismaService } from '@common/prisma/prisma.service';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -29,6 +31,8 @@ async function bootstrap(): Promise<void> {
   const logger = app.get(PinoLogger);
   logger.log(`NeuroNestle API listening on http://localhost:${port} (docs at /docs)`);
   logger.log(`CORS allowed origins: ${origins.length > 0 ? origins.join(', ') : '(none)'}`);
+
+  await ensurePlatformAdmin(app.get(PrismaService), logger);
 }
 
 void bootstrap();
