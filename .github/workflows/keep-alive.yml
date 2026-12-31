@@ -1,0 +1,21 @@
+name: Keep Free-Tier Services Awake
+
+# Both neuronest-backend and neuronest-frontend run on Render's free plan, which stops the
+# instance after ~15 minutes with no inbound traffic; the next real request then pays a cold
+# start (and can bounce a time-sensitive flow like admin login). Pinging both every 10 minutes
+# keeps them warm at no extra cost.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health
+        run: curl -fsS --max-time 60 https://neuronest-backend-amr4.onrender.com/v1/health || true
+
+      - name: Ping frontend admin login page
+        run: curl -fsS --max-time 60 -o /dev/null https://neuronest-frontend-0m87.onrender.com/admin/login || true
