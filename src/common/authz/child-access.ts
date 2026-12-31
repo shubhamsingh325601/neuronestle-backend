@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Role } from '@prisma/client';
+import { isAdminRole } from '@common/authz/permissions';
 import type { AuthenticatedUser } from '@common/authz/jwt-payload.type';
 import type { PrismaService } from '@common/prisma/prisma.service';
 
@@ -27,7 +28,7 @@ export async function assertExpertAssigned(
 
 /**
  * Child-scoped access shared by the parent-app domains (care plan, analyses, chat) (the `media:read` shape, docs/rbac.md §6).
- * - `read`: PARENT owns the child, CLINICIAN or EXPERT is assigned, ADMIN any. Any other role is refused.
+ * - `read`: PARENT owns the child, CLINICIAN or EXPERT is assigned, ADMIN/PLATFORM_ADMIN any. Any other role is refused.
  * - `parent-write`: only the child's own PARENT (admin and clinicians are read-only here).
  */
 export async function assertChildAccess(
@@ -65,7 +66,7 @@ export async function assertChildAccess(
     }
   } else if (caller.role === Role.EXPERT) {
     await assertExpertAssigned(prisma, childId, caller.id);
-  } else if (caller.role !== Role.ADMIN) {
+  } else if (!isAdminRole(caller.role)) {
     throw forbidden();
   }
   return child;

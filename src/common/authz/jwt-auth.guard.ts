@@ -14,6 +14,7 @@ import type { AppConfig } from '@common/config/configuration';
 import { PrismaService } from '@common/prisma/prisma.service';
 import { IS_PUBLIC_KEY } from './auth.decorator';
 import type { AuthenticatedUser, JwtPayload } from './jwt-payload.type';
+import { isAdminRole } from './permissions';
 
 /**
  * Authentication guard. Verifies the bearer access token, re-checks the account's
@@ -107,7 +108,7 @@ export class JwtAuthGuard implements CanActivate {
 
   /**
    * An impersonation token (claim `imp`) is honoured only while the feature is switched on, for a PARENT
-   * target, and while the admin who minted it is still an active ADMIN. Anything else reads as an
+   * target, and while the admin who minted it is still an active ADMIN/PLATFORM_ADMIN. Anything else reads as an
    * invalid token, so turning the flag off or deactivating the admin ends every such session at once.
    */
   private async verifyImpersonator(adminId: string, targetRole: Role): Promise<string> {
@@ -119,7 +120,7 @@ export class JwtAuthGuard implements CanActivate {
       : null;
     if (
       !admin ||
-      admin.role !== Role.ADMIN ||
+      !isAdminRole(admin.role) ||
       admin.status !== UserStatus.ACTIVE ||
       targetRole !== Role.PARENT
     ) {

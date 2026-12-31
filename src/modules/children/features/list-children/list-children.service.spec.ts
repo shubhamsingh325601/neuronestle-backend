@@ -72,6 +72,14 @@ describe('ListChildrenService', () => {
     expect(prisma.child.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
   });
 
+  it('applies no filter for PLATFORM_ADMIN', async () => {
+    prisma.child.findMany.mockResolvedValue([]);
+
+    await service.list({}, caller(Role.PLATFORM_ADMIN));
+
+    expect(prisma.child.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
+  });
+
   it('filters to assigned children for EXPERT', async () => {
     prisma.child.findMany.mockResolvedValue([]);
 

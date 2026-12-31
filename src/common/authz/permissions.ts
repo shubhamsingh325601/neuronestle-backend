@@ -223,3 +223,13 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 export function roleHasPermission(role: Role, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }
+
+/**
+ * ADMIN and its NeuroNestle successor PLATFORM_ADMIN hold the same full permission set
+ * (see the `...PERMISSIONS` spread on both roles above), but several service-level
+ * ownership checks predate PLATFORM_ADMIN and only ever tested for `Role.ADMIN` — use
+ * this wherever a check means "either admin role", instead of hardcoding one.
+ */
+export function isAdminRole(role: Role): boolean {
+  return role === Role.ADMIN || role === Role.PLATFORM_ADMIN;
+}

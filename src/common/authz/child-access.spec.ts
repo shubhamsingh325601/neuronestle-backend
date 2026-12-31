@@ -67,6 +67,14 @@ describe('assertChildAccess', () => {
       expect(prisma.expertChildAssignment.findUnique).not.toHaveBeenCalled();
     });
 
+    it('lets PLATFORM_ADMIN in without any assignment lookup', async () => {
+      await expect(
+        assertChildAccess(db, 'child-1', as('pa-1', Role.PLATFORM_ADMIN), 'read'),
+      ).resolves.toEqual(child);
+      expect(prisma.clinicianChildAssignment.findUnique).not.toHaveBeenCalled();
+      expect(prisma.expertChildAssignment.findUnique).not.toHaveBeenCalled();
+    });
+
     it('refuses a role it does not know (default deny)', async () => {
       const stranger = as('x-1', 'SOMETHING_NEW' as Role);
       await expect(assertChildAccess(db, 'child-1', stranger, 'read')).rejects.toThrow(ForbiddenException);

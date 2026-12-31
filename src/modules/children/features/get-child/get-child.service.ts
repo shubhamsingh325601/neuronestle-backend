@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { assertExpertAssigned } from '@common/authz/child-access';
+import { isAdminRole } from '@common/authz/permissions';
 import type { AuthenticatedUser } from '@common/authz/jwt-payload.type';
 import { PrismaService } from '@common/prisma/prisma.service';
 import { ChildDto } from '@modules/children/shared/child.dto';
@@ -12,7 +13,7 @@ import { ChildDto } from '@modules/children/shared/child.dto';
  * - PARENT: must be the child's own parent.
  * - CLINICIAN: must have a live ClinicianChildAssignment for this child.
  * - EXPERT: must have a live ExpertChildAssignment for this child (read-only).
- * - ADMIN: unconditional.
+ * - ADMIN / PLATFORM_ADMIN: unconditional.
  */
 @Injectable()
 export class GetChildService {
@@ -27,7 +28,7 @@ export class GetChildService {
       });
     }
 
-    if (caller.role === Role.ADMIN) {
+    if (isAdminRole(caller.role)) {
       return ChildDto.from(child);
     }
 

@@ -94,4 +94,10 @@ describe('GetChildService', () => {
     const result = await service.getById('child-1', asUser('admin-1', Role.ADMIN));
     expect(result.id).toBe('child-1');
   });
+
+  it('allows platform admin unconditionally', async () => {
+    prisma.child.findUnique.mockResolvedValue(child);
+    const result = await service.getById('child-1', asUser('admin-1', Role.PLATFORM_ADMIN));
+    expect(result.id).toBe('child-1');
+  });
 });

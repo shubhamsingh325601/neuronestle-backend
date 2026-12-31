@@ -10,6 +10,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Role, UserStatus } from '@prisma/client';
 import { AccessTokenService } from '@common/authz/access-token.service';
+import { isAdminRole } from '@common/authz/permissions';
 import type { AuthenticatedUser } from '@common/authz/jwt-payload.type';
 import type { AppConfig } from '@common/config/configuration';
 import { PrismaService } from '@common/prisma/prisma.service';
@@ -58,8 +59,8 @@ export class ImpersonateUserService implements OnModuleInit {
         message: 'Impersonation is not enabled on this deployment.',
       });
     }
-    // The permission already limits this to ADMIN; an impersonated session can never be one.
-    if (admin.role !== Role.ADMIN || admin.impersonatedBy) {
+    // The permission already limits this to ADMIN/PLATFORM_ADMIN; an impersonated session can never be one.
+    if (!isAdminRole(admin.role) || admin.impersonatedBy) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'You do not have permission to access this resource.',
